@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="キンクル勉強記録" />
+  <meta name="theme-color" content="#616161" id="metaThemeColor" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" href="" />
+  <title>キンクル勉強記録</title>
+  <style>
+    :root {
+      --primary: #4F5D95;
+      --container: #D6DCFA;
+      --container-text: #1A1C29;
+      --bg: #F7F8FC;
+      --card-bg: #FFFFFF;
+      --border-color: #E0E4EE;
+      --nav-bg: #F0F1F7;
+      --nav-unselected: #4A5568;
+      --nav-selected-icon: #4F5D95;
+      --nav-selected-text: #4F5D95;
+      --title-color: #1F2233;
+      --band-bg: #616161;
+      --band-height: 36px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      user-select: auto;
+      -webkit-user-select: auto;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: #1F2233;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      overflow: hidden;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      background-color: var(--bg);
+      position: relative;
+    }
+
+    /* 上部ステータスバー帯 */
+    #topBand {
+      width: 100%;
+      background-color: var(--band-bg);
+      height: max(var(--band-height), var(--safe-top));
+      flex-shrink: 0;
+      transition: height 0.15s ease, background-color 0.2s ease;
+    }
+    #topBand.disabled {
+      background-color: transparent;
+      height: var(--safe-top);
+    }
+
+    /* メインコンテンツ領域 */
+    #mainContent {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 18px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ヘッダー */
+    .screen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .screen-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .screen-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--title-color);
+      margin: 0;
+    }
+    .krool-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #1B5E20;
+      border: 1.5px solid #FFD54F;
+      color: #FFD54F;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* セグメントバー */
+    .segment-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .segment-row {
+      display: flex;
+      width: 86%;
+      height: 36px;
+      border-radius: 999px;
+      border: 1.2px solid var(--border-color);
+      background: var(--card-bg);
+      overflow: hidden;
+    }
+    .segment-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      color: #4A5568;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .segment-btn.active {
+      background: var(--container);
+      color: var(--container-text);
+      font-weight: 700;
+    }
+
+    /* 記録タブ：均等配置コンテナ */
+    .record-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 4px 0;
+    }
+
+    /* ピル型チップ（日付・科目共通サイズ） */
+    .pill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1.2px solid var(--border-color);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 17px;
+      font-weight: 600;
+      color: #1F2233;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ドラムロール風ホイールピッカー */
+    .pickers-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    .picker-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wheel-box {
+      position: relative;
+      width: 64px;
+      height: 108px;
+      background: var(--card-bg);
+      border: 1.2px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .wheel-highlight {
+      position: absolute;
+      top: 36px;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: var(--container);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .wheel-scroll {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      padding: 36px 0;
+    }
+    .wheel-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .wheel-item {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      font-size: 14px;
+      color: #9CA3AF;
+      transition: all 0.1s;
+    }
+    .wheel-item.selected {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .picker-unit {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1F2233;
+    }
+
+    /* 記録メインボタン */
+    .primary-record-btn {
+      width: 78%;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .krool-mode .primary-record-btn {
+      border: 1.5px solid #FFD54F;
+    }
+
+    /* テンプレートボックス（コンパクト3列） */
+    .template-card {
+      width: 78%;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .template-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .template-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .template-add-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .tpl-chip {
+      background: var(--container);
+      color: var(--container-text);
+      border: 0.8px solid var(--primary);
+      border-radius: 999px;
+      padding: 4px 3px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ストップウォッチ・タイマー */
+    .timer-display {
+      font-size: 50px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .preset-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-chip.active {
+      background: var(--container);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .timer-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .outline-action-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 999px;
+      border: 1.5px solid #333645;
+      background: var(--card-bg);
+      color: #1F2233;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stop-action-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 999px;
+      border: 1.5px solid #C53030;
+      background: #FDECEC;
+      color: #C53030;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* カレンダータブ */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+    .cal-arrow-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      padding: 4px 12px;
+      cursor: pointer;
+      color: #1F2233;
+    }
+    .cal-month-label {
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+    .cal-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      min-height: 0;
+    }
+    .cal-cell {
+      background: var(--card-bg);
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+    .cal-cell.empty {
+      background: transparent;
+      cursor: default;
+    }
+    .cal-cell.selected {
+      background: var(--container);
+      border-color: var(--primary);
+    }
+    .cal-day-num {
+      font-size: 14px;
+      color: #2D3748;
+    }
+    .cal-cell.selected .cal-day-num {
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .cal-dots {
+      display: flex;
+      gap: 3px;
+      height: 6px;
+      align-items: center;
+    }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* ToDo記録バー */
+    .todo-card {
+      margin-top: 8px;
+      background: var(--card-bg);
+      border: 1.2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 12px;
+      flex-shrink: 0;
+    }
+    .todo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .todo-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .todo-date {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4A5568;
+    }
+    .todo-bottom {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .todo-chips {
+      flex: 1;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .todo-chips::-webkit-scrollbar {
+      display: none;
+    }
+    .todo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #D0D5E2;
+      background: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .todo-chip.active {
+      background: var(--container);
+      border-color: var(--primary);
+      color: var(--container-text);
+    }
+    .todo-record-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* 統計タブ */
+    .stats-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .chart-canvas {
+      width: 100%;
+      height: 210px;
+      display: block;
+    }
+    .total-label {
+      font-size: 12px;
+      color: #6B7280;
+      margin: 4px 0;
+    }
+    .total-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* 設定タブ */
+    .settings-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 12px 0 6px;
+    }
+    .settings-row {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .settings-row-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1F2233;
+    }
+    .settings-row-sub {
+      font-size: 11px;
+      color: #6B7280;
+      margin-top: 2px;
+    }
+    .band-settings-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .band-colors-row {
+      display: flex;
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    .band-color-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #D1D5DB;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .band-color-circle.selected {
+      border: 3px solid var(--primary);
+    }
+
+    /* トースト通知 */
+    .toast-msg {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      min-height: 18px;
+      margin: 2px 0;
+    }
+
+    /* 下部ナビゲーションバー */
+    #bottomNav {
+      display: flex;
+      background: var(--nav-bg);
+      padding-bottom: var(--safe-bottom);
+      border-top: 1px solid rgba(0,0,0,0.05);
+      flex-shrink: 0;
+    }
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 0 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--nav-unselected);
+    }
+    .nav-pill {
+      padding: 3px 16px;
+      border-radius: 999px;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+    .nav-item.active .nav-pill {
+      background: var(--container);
+      color: var(--nav-selected-icon);
+    }
+    .nav-label {
+      font-size: 11px;
+    }
+    .nav-item.active .nav-label {
+      font-weight: 700;
+      color: var(--nav-selected-text);
+    }
+
+    /* モーダルダイアログ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.2);
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .text-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .list-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px;
+      border-bottom: 1px solid #F3F4F6;
+      cursor: pointer;
+    }
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .palette-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .palette-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .palette-dot.selected {
+      border-color: #111827;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="topBand"></div>
+    <div id="mainContent"></div>
+    <nav id="bottomNav">
+      <button class="nav-item active" data-tab="0">
+        <span class="nav-pill">▶</span>
+        <span class="nav-label">記録</span>
+      </button>
+      <button class="nav-item" data-tab="1">
+        <span class="nav-pill">📅</span>
+        <span class="nav-label">カレンダー</span>
+      </button>
+      <button class="nav-item" data-tab="2">
+        <span class="nav-pill">📊</span>
+        <span class="nav-label">統計</span>
+      </button>
+      <button class="nav-item" data-tab="3">
+        <span class="nav-pill">⚙</span>
+        <span class="nav-label">設定</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="modalRoot"></div>
+
+  <script>
+    // ==========================================
+    // iPhoneホーム画面用アプリアイコン自動生成（白背景＋緑のワニシルエット）
+    // ==========================================
+    (function generateAppleTouchIcon() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 180, 180);
+
+        // 緑のシルエット（キングクルール風デフォルメワニ）
+        ctx.fillStyle = '#2BB656';
+        // 体・お腹
+        ctx.beginPath();
+        ctx.ellipse(90, 112, 42, 44, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // 頭・口
+        ctx.beginPath();
+        ctx.ellipse(96, 62, 30, 22, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(96, 48, 46, 15, 7);
+        ctx.roundRect(96, 68, 40, 11, 5);
+        ctx.fill();
+        // 王冠
+        ctx.beginPath();
+        ctx.moveTo(74, 44);
+        ctx.lineTo(72, 26);
+        ctx.lineTo(82, 36);
+        ctx.lineTo(90, 23);
+        ctx.lineTo(97, 36);
+        ctx.lineTo(106, 27);
+        ctx.lineTo(102, 44);
+        ctx.closePath();
+        ctx.fill();
+        // 足
+        ctx.beginPath();
+        ctx.roundRect(62, 146, 22, 16, 6);
+        ctx.roundRect(98, 146, 22, 16, 6);
+        ctx.fill();
+
+        document.getElementById('appleTouchIcon').href = c.toDataURL('image/png');
+      } catch (e) {}
+    })();
+
+    // ==========================================
+    // テーマ・定数・localStorage管理
+    // ==========================================
+    const THEMES = [
+      { id: 'INDIGO', label: 'インディゴ（標準）', primary: '#4F5D95', container: '#D6DCFA', containerText: '#1A1C29', bg: '#F7F8FC', cardBg: '#FFFFFF', border: '#E0E4EE', navBg: '#F0F1F7', navUnselected: '#4A5568', navIcon: '#4F5D95', navText: '#4F5D95', titleColor: '#1F2233', isKrool: false },
+      { id: 'BLUE', label: 'スカイブルー', primary: '#2B6CB0', container: '#BEE3F8', containerText: '#1A1C29', bg: '#F7F8FC', cardBg: '#FFFFFF', border: '#E0E4EE', navBg: '#F0F1F7', navUnselected: '#4A5568', navIcon: '#2B6CB0', navText: '#2B6CB0', titleColor: '#1F2233', isKrool: false },
+      { id: 'EMERALD', label: 'エメラルド', primary: '#2F855A', container: '#C6F6D5', containerText: '#1A1C29', bg: '#F7F8FC', cardBg: '#FFFFFF', border: '#E0E4EE', navBg: '#F0F1F7', navUnselected: '#4A5568', navIcon: '#2F855A', navText: '#2F855A', titleColor: '#1F2233', isKrool: false },
+      { id: 'ROSE', label: 'ローズピンク', primary: '#B83280', container: '#FBB6CE', containerText: '#1A1C29', bg: '#F7F8FC', cardBg: '#FFFFFF', border: '#E0E4EE', navBg: '#F0F1F7', navUnselected: '#4A5568', navIcon: '#B83280', navText: '#B83280', titleColor: '#1F2233', isKrool: false },
+      { id: 'AMBER', label: 'アンバー', primary: '#B7791F', container: '#FEFCBF', containerText: '#1A1C29', bg: '#F7F8FC', cardBg: '#FFFFFF', border: '#E0E4EE', navBg: '#F0F1F7', navUnselected: '#4A5568', navIcon: '#B7791F', navText: '#B7791F', titleColor: '#1F2233', isKrool: false },
+      { id: 'KING_KROOL', label: 'キンクルグリーン', primary: '#1B5E20', container: '#FFD54F', containerText: '#1B5E20', bg: '#E8F5E9', cardBg: '#FFFDE7', border: '#D4AF37', navBg: '#1B5E20', navUnselected: '#C8E6C9', navIcon: '#B71C1C', navText: '#FFD54F', titleColor: '#1B5E20', isKrool: true }
+    ];
+
+    const BAND_COLORS = [
+      { label: '標準グレー', hex: '#616161' },
+      { label: 'ダークグレー', hex: '#333645' },
+      { label: 'ライトグレー', hex: '#8E8E93' },
+      { label: 'ブラック', hex: '#1A1A1A' },
+      { label: 'キンクル深緑', hex: '#1B5E20' },
+      { label: 'ネイビー', hex: '#2C3E50' }
+    ];
+
+    const PALETTE = ['#90B8D8', '#F4A261', '#2A9D8F', '#E76F51', '#9B5DE5', '#F15BB5'];
+
+    const STORAGE_KEY = 'kingkrool_study_tracker_v1';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return null;
+    }
+
+    const saved = loadState();
+    const state = {
+      tab: 0,
+      recordMode: 0, // 0: 手入力, 1: ストップウォッチ, 2: タイマー
+      themeId: saved?.themeId || 'INDIGO',
+      topBandEnabled: saved?.topBandEnabled !== undefined ? saved.topBandEnabled : true,
+      topBandColor: saved?.topBandColor || '#616161',
+      topBandHeight: saved?.topBandHeight !== undefined ? saved.topBandHeight : 36,
+      subjects: saved?.subjects || [
+        { id: '1', name: 'Java Silver', color: '#90B8D8' },
+        { id: '2', name: '保育士試験', color: '#F4A261' },
+        { id: '3', name: 'プログラミング', color: '#2A9D8F' }
+      ],
+      todoSubjects: saved?.todoSubjects || [
+        { id: 'dot_1', name: '単語・暗記', color: '#9B5DE5' },
+        { id: 'dot_2', name: '問題演習', color: '#E76F51' },
+        { id: 'dot_3', name: '復習完了', color: '#2A9D8F' }
+      ],
+      records: saved?.records || [],
+      templates: saved?.templates || [
+        { id: 't1', minutes: 30 },
+        { id: 't2', minutes: 60 },
+        { id: 't3', minutes: 90 }
+      ],
+      // 一時UI状態
+      selectedSubjectId: null,
+      selectedTodoId: null,
+      manualDate: todayStr(),
+      manualHours: 1,
+      manualMinutes: 0,
+      toast: '',
+      // ストップウォッチ
+      swSeconds: 0,
+      swRunning: false,
+      swStartTime: null,
+      // タイマー
+      timerSetMin: 25,
+      timerRemSec: 25 * 60,
+      timerRunning: false,
+      timerStartTime: null,
+      // カレンダー
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth() + 1,
+      calSelectedDate: todayStr(),
+      // 統計
+      statsMode: 0, // 0: 週, 1: 月
+      statsWeekStart: getSundayStr(new Date()),
+      statsYear: new Date().getFullYear(),
+      statsMonth: new Date().getMonth() + 1
+    };
+
+    state.selectedSubjectId = state.subjects[0]?.id || null;
+    state.selectedTodoId = state.todoSubjects[0]?.id || null;
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        themeId: state.themeId,
+        topBandEnabled: state.topBandEnabled,
+        topBandColor: state.topBandColor,
+        topBandHeight: state.topBandHeight,
+        subjects: state.subjects,
+        todoSubjects: state.todoSubjects,
+        records: state.records,
+        templates: state.templates
+      }));
+    }
+
+    // ==========================================
+    // 日付・フォーマットユーティリティ
+    // ==========================================
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function formatSlashDate(isoStr) {
+      return isoStr.replace(/-/g, '/');
+    }
+    function parseIsoDate(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function dateToIso(d) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function addDaysIso(isoStr, days) {
+      const d = parseIsoDate(isoStr);
+      d.setDate(d.getDate() + days);
+      return dateToIso(d);
+    }
+    function getSundayStr(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      copy.setDate(copy.getDate() - copy.getDay());
+      return dateToIso(copy);
+    }
+    function getWeekdayJa(isoStr) {
+      return ['日','月','火','水','木','金','土'][parseIsoDate(isoStr).getDay()];
+    }
+    function formatHms(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    function formatMinutesLabel(min) {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return `${h > 0 ? h + '時間' : ''}${m > 0 ? m + '分' : ''}`;
+    }
+    function formatDurationJa(sec) {
+      if (sec <= 0) return '0秒';
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      let out = '';
+      if (h > 0) out += `${h}時間`;
+      if (m > 0) out += `${m}分`;
+      if (h === 0 && s > 0) out += `${s}秒`;
+      return out;
+    }
+    function nowTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+    }
+
+    // キングクルール王冠SVG
+    function crownSvg(size = 18) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100">
+          <polygon points="15,46 25,14 35,46" fill="#9E7B1C"/>
+          <circle cx="25" cy="14" r="5.5" fill="#D4AF37"/>
+          <polygon points="40,46 50,14 60,46" fill="#9E7B1C"/>
+          <circle cx="50" cy="14" r="5.5" fill="#D4AF37"/>
+          <polygon points="65,46 75,14 85,46" fill="#9E7B1C"/>
+          <circle cx="75" cy="14" r="5.5" fill="#D4AF37"/>
+          <defs>
+            <linearGradient id="kgold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#9E7B1C"/>
+              <stop offset="35%" stop-color="#FFE57F"/>
+              <stop offset="70%" stop-color="#D4AF37"/>
+              <stop offset="100%" stop-color="#9E7B1C"/>
+            </linearGradient>
+          </defs>
+          <path d="M15,16 L27,46 L38,14 L50,46 L62,14 L73,46 L85,16 L85,90 Q50,97 15,90 Z" fill="url(#kgold)"/>
+          <circle cx="15" cy="16" r="6.8" fill="#FFE57F" stroke="#9E7B1C" stroke-width="1.5"/>
+          <circle cx="38" cy="14" r="6.8" fill="#FFE57F" stroke="#9E7B1C" stroke-width="1.5"/>
+          <circle cx="62" cy="14" r="6.8" fill="#FFE57F" stroke="#9E7B1C" stroke-width="1.5"/>
+          <circle cx="85" cy="16" r="6.8" fill="#FFE57F" stroke="#9E7B1C" stroke-width="1.5"/>
+        </svg>
+      `;
+    }
+
+    // ==========================================
+    // テーマ適用
+    // ==========================================
+    function applyThemeVariables() {
+      const t = THEMES.find(x => x.id === state.themeId) || THEMES[0];
+      const root = document.documentElement;
+      root.style.setProperty('--primary', t.primary);
+      root.style.setProperty('--container', t.container);
+      root.style.setProperty('--container-text', t.containerText);
+      root.style.setProperty('--bg', t.bg);
+      root.style.setProperty('--card-bg', t.cardBg);
+      root.style.setProperty('--border-color', t.border);
+      root.style.setProperty('--nav-bg', t.navBg);
+      root.style.setProperty('--nav-unselected', t.navUnselected);
+      root.style.setProperty('--nav-selected-icon', t.navIcon);
+      root.style.setProperty('--nav-selected-text', t.navText);
+      root.style.setProperty('--title-color', t.titleColor);
+
+      const appEl = document.getElementById('app');
+      if (t.isKrool) appEl.classList.add('krool-mode');
+      else appEl.classList.remove('krool-mode');
+
+      const bandEl = document.getElementById('topBand');
+      if (state.topBandEnabled) {
+        bandEl.classList.remove('disabled');
+        root.style.setProperty('--band-bg', state.topBandColor);
+        root.style.setProperty('--band-height', `${state.topBandHeight}px`);
+        document.getElementById('metaThemeColor').setAttribute('content', state.topBandColor);
+      } else {
+        bandEl.classList.add('disabled');
+        document.getElementById('metaThemeColor').setAttribute('content', t.bg);
+      }
+      return t;
+    }
+
+    function renderHeaderHtml(title, theme, extraRightHtml = '') {
+      return `
+        <div class="screen-header">
+          <div class="screen-title-wrap">
+            <h1 class="screen-title">${title}</h1>
+            ${theme.isKrool ? '<span style="font-size:22px;">🐊</span>' : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${theme.isKrool ? `<div class="krool-badge">${crownSvg(17)}<span>King K. Rool Mode</span></div>` : ''}
+            ${extraRightHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // タイマー進行（1秒ループ）
+    // ==========================================
+    setInterval(() => {
+      let dirty = false;
+      if (state.swRunning) {
+        state.swSeconds += 1;
+        if (state.tab === 0 && state.recordMode === 1) dirty = true;
+      }
+      if (state.timerRunning && state.timerRemSec > 0) {
+        state.timerRemSec -= 1;
+        if (state.timerRemSec === 0) {
+          state.timerRunning = false;
+          const subj = state.subjects.find(s => s.id === state.selectedSubjectId) || state.subjects[0];
+          state.records.push({
+            id: crypto.randomUUID(),
+            subjectId: subj.id,
+            subjectName: subj.name,
+            subjectColor: subj.color,
+            date: todayStr(),
+            durationSeconds: state.timerSetMin * 60,
+            note: 'タイマー'
+          });
+          persist();
+          state.toast = `タイマー完了！${state.timerSetMin}分を記録しました`;
+          state.timerRemSec = state.timerSetMin * 60;
+          state.timerStartTime = null;
+        }
+        if (state.tab === 0 && state.recordMode === 2) dirty = true;
+      }
+      if (dirty) render();
+    }, 1000);
+
+    // ==========================================
+    // 画面描画メイン
+    // ==========================================
+    function render() {
+      const theme = applyThemeVariables();
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.tab) === state.tab);
+      });
+
+      const main = document.getElementById('mainContent');
+      if (state.tab === 0) renderRecordTab(main, theme);
+      else if (state.tab === 1) renderCalendarTab(main, theme);
+      else if (state.tab === 2) renderStatsTab(main, theme);
+      else renderSettingsTab(main, theme);
+    }
+
+    // ==========================================
+    // 1. 記録タブ
+    // ==========================================
+    function renderRecordTab(container, theme) {
+      const subj = state.subjects.find(s => s.id === state.selectedSubjectId) || state.subjects[0] || { id: '0', name: '教科未設定', color: '#90B8D8' };
+
+      let bodyHtml = '';
+      if (state.recordMode === 0) {
+        // 手入力画面
+        const hoursItems = Array.from({length: 24}, (_, i) =>
+          `<div class="wheel-item ${i === state.manualHours ? 'selected' : ''}" data-val="${i}">${String(i).padStart(2,'0')}</div>`
+        ).join('');
+        const minsItems = Array.from({length: 60}, (_, i) =>
+          `<div class="wheel-item ${i === state.manualMinutes ? 'selected' : ''}" data-val="${i}">${String(i).padStart(2,'0')}</div>`
+        ).join('');
+
+        const tplChips = state.templates.map((tpl, idx) =>
+          `<div class="tpl-chip" data-tpl-idx="${idx}">${formatMinutesLabel(tpl.minutes)}</div>`
+        ).join('');
+
+        bodyHtml = `
+          <div class="record-body">
+            <!-- 1. 学習日選択ピル -->
+            <div class="pill-chip" id="btnPickManualDate">
+              <span>📅</span>
+              <span>${formatSlashDate(state.manualDate)}</span>
+              <span style="color:#9CA3AF;font-size:13px;">▼</span>
+            </div>
+
+            <!-- 2. ドラムロール時間ピッカー -->
+            <div class="pickers-row">
+              <div class="picker-group">
+                <div class="wheel-box">
+                  <div class="wheel-highlight"></div>
+                  <div class="wheel-scroll" id="wheelHours">${hoursItems}</div>
+                </div>
+                <span class="picker-unit">時間</span>
+              </div>
+              <div class="picker-group">
+                <div class="wheel-box">
+                  <div class="wheel-highlight"></div>
+                  <div class="wheel-scroll" id="wheelMinutes">${minsItems}</div>
+                </div>
+                <span class="picker-unit">分</span>
+              </div>
+            </div>
+
+            <!-- 3. 科目選択ピル -->
+            <div class="pill-chip" id="btnPickSubject">
+              <span class="color-dot" style="background:${subj.color};"></span>
+              <span>${subj.name}</span>
+              <span style="color:#9CA3AF;font-size:13px;">▼</span>
+            </div>
+
+            <!-- 4. この内容で記録するボタン -->
+            <button class="primary-record-btn" id="btnManualSave">
+              <span>✓</span>
+              <span>この内容で記録する</span>
+            </button>
+
+            <!-- 5. テンプレート（3列コンパクト） -->
+            <div class="template-card">
+              <div class="template-header">
+                <span class="template-title">テンプレート</span>
+                <button class="template-add-btn" id="btnAddTemplate">＋ 追加</button>
+              </div>
+              ${state.templates.length === 0
+                ? '<div style="font-size:10px;color:#6B7280;">「＋追加」で時間を登録</div>'
+                : `<div class="template-grid">${tplChips}</div>`
+              }
+            </div>
+          </div>
+          <div class="toast-msg">${state.toast}</div>
+        `;
+      } else if (state.recordMode === 1) {
+        // ストップウォッチ画面
+        bodyHtml = `
+          <div class="record-body">
+            <div class="timer-display">${formatHms(state.swSeconds)}</div>
+            <div class="pill-chip" id="btnPickSubject">
+              <span class="color-dot" style="background:${subj.color};"></span>
+              <span>${subj.name}</span>
+              <span style="color:#9CA3AF;font-size:13px;">▼</span>
+            </div>
+            <div style="font-size:13px;color:#6B7280;">
+              ${state.swStartTime ? '開始時刻: ' + state.swStartTime : '待機中'}
+            </div>
+          </div>
+          <div class="toast-msg">${state.toast}</div>
+          <div class="timer-actions">
+            <button class="outline-action-btn" id="btnSwToggle">
+              ${state.swRunning ? '⏸ 一時停止' : (state.swSeconds > 0 ? '▶ 再開' : '▶ 開始')}
+            </button>
+            ${state.swSeconds > 0 ? '<button class="stop-action-btn" id="btnSwStop">■ 停止して記録</button>' : ''}
+          </div>
+        `;
+      } else {
+        // タイマー画面
+        const isIdle = !state.timerRunning && state.timerRemSec === state.timerSetMin * 60;
+        const presets = isIdle ? `
+          <div class="preset-row">
+            ${[15, 25, 45, 60].map(m =>
+              `<button class="preset-chip ${state.timerSetMin === m ? 'active' : ''}" data-preset="${m}">${m}分</button>`
+            ).join('')}
+          </div>
+        ` : '';
+
+        bodyHtml = `
+          <div class="record-body">
+            <div class="timer-display">${formatHms(state.timerRemSec)}</div>
+            ${presets}
+            <div class="pill-chip" id="btnPickSubject">
+              <span class="color-dot" style="background:${subj.color};"></span>
+              <span>${subj.name}</span>
+              <span style="color:#9CA3AF;font-size:13px;">▼</span>
+            </div>
+            <div style="font-size:13px;color:#6B7280;">
+              ${state.timerStartTime ? '開始時刻: ' + state.timerStartTime : '設定: ' + state.timerSetMin + '分'}
+            </div>
+          </div>
+          <div class="toast-msg">${state.toast}</div>
+          <div class="timer-actions">
+            <button class="outline-action-btn" id="btnTimerToggle">
+              ${state.timerRunning ? '⏸ 一時停止' : '▶ スタート'}
+            </button>
+            ${state.timerRemSec !== state.timerSetMin * 60 ? '<button class="stop-action-btn" id="btnTimerStop">■ 終了して記録</button>' : ''}
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        ${renderHeaderHtml('記録', theme)}
+        <div class="segment-wrap">
+          <div class="segment-row">
+            <button class="segment-btn ${state.recordMode === 0 ? 'active' : ''}" data-mode="0">手入力</button>
+            <button class="segment-btn ${state.recordMode === 1 ? 'active' : ''}" data-mode="1">ストップウォッチ</button>
+            <button class="segment-btn ${state.recordMode === 2 ? 'active' : ''}" data-mode="2">タイマー</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+
+      // イベント登録
+      container.querySelectorAll('.segment-btn').forEach(btn => {
+        btn.onclick = () => {
+          if (!state.swRunning && !state.timerRunning) {
+            state.recordMode = Number(btn.dataset.mode);
+            state.toast = '';
+            render();
+          }
+        };
+      });
+
+      const pickSubjBtn = document.getElementById('btnPickSubject');
+      if (pickSubjBtn) pickSubjBtn.onclick = () => openSubjectPickerModal();
+
+      if (state.recordMode === 0) {
+        // ホイールスクロール初期化とスナップ検知
+        setupWheel('wheelHours', state.manualHours, val => { state.manualHours = val; });
+        setupWheel('wheelMinutes', state.manualMinutes, val => { state.manualMinutes = val; });
+
+        document.getElementById('btnPickManualDate').onclick = () => openDatePickerModal();
+
+        document.getElementById('btnManualSave').onclick = () => {
+          const totalSec = state.manualHours * 3600 + state.manualMinutes * 60;
+          if (totalSec <= 0) return;
+          openConfirmModal(
+            '記録しますか？',
+            `日付：${formatSlashDate(state.manualDate)}\n教科：${subj.name}\n時間：${formatDurationJa(totalSec)}`,
+            '記録する',
+            () => {
+              state.records.push({
+                id: crypto.randomUUID(),
+                subjectId: subj.id,
+                subjectName: subj.name,
+                subjectColor: subj.color,
+                date: state.manualDate,
+                durationSeconds: totalSec,
+                note: '手入力'
+              });
+              persist();
+              state.toast = `${formatSlashDate(state.manualDate)} に ${subj.name} (${formatDurationJa(totalSec)}) を記録しました`;
+              render();
+            }
+          );
+        };
+
+        document.getElementById('btnAddTemplate').onclick = () => openAddTemplateModal();
+
+        container.querySelectorAll('.tpl-chip').forEach(chip => {
+          const idx = Number(chip.dataset.tplIdx);
+          chip.onclick = () => openTemplateActionModal(idx);
+        });
+      } else if (state.recordMode === 1) {
+        document.getElementById('btnSwToggle').onclick = () => {
+          state.toast = '';
+          if (!state.swRunning) {
+            if (!state.swStartTime) state.swStartTime = nowTimeStr();
+            state.swRunning = true;
+          } else {
+            state.swRunning = false;
+          }
+          render();
+        };
+        const stopBtn = document.getElementById('btnSwStop');
+        if (stopBtn) {
+          stopBtn.onclick = () => {
+            state.swRunning = false;
+            state.records.push({
+              id: crypto.randomUUID(),
+              subjectId: subj.id,
+              subjectName: subj.name,
+              subjectColor: subj.color,
+              date: todayStr(),
+              durationSeconds: state.swSeconds,
+              note: state.swStartTime || ''
+            });
+            persist();
+            state.toast = `${subj.name} を ${formatDurationJa(state.swSeconds)} 記録しました`;
+            state.swSeconds = 0;
+            state.swStartTime = null;
+            render();
+          };
+        }
+      } else {
+        container.querySelectorAll('.preset-chip').forEach(btn => {
+          btn.onclick = () => {
+            state.timerSetMin = Number(btn.dataset.preset);
+            state.timerRemSec = state.timerSetMin * 60;
+            render();
+          };
+        });
+        document.getElementById('btnTimerToggle').onclick = () => {
+          state.toast = '';
+          if (!state.timerRunning) {
+            if (!state.timerStartTime) state.timerStartTime = nowTimeStr();
+            state.timerRunning = true;
+          } else {
+            state.timerRunning = false;
+          }
+          render();
+        };
+        const tStopBtn = document.getElementById('btnTimerStop');
+        if (tStopBtn) {
+          tStopBtn.onclick = () => {
+            state.timerRunning = false;
+            const elapsed = (state.timerSetMin * 60) - state.timerRemSec;
+            if (elapsed > 0) {
+              state.records.push({
+                id: crypto.randomUUID(),
+                subjectId: subj.id,
+                subjectName: subj.name,
+                subjectColor: subj.color,
+                date: todayStr(),
+                durationSeconds: elapsed,
+                note: state.timerStartTime || ''
+              });
+              persist();
+              state.toast = `${subj.name} を ${formatDurationJa(elapsed)} 記録しました`;
+            }
+            state.timerRemSec = state.timerSetMin * 60;
+            state.timerStartTime = null;
+            render();
+          };
+        }
+      }
+    }
+
+    function setupWheel(elementId, initialVal, onChange) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.scrollTop = initialVal * 36;
+      let scrollTimer = null;
+      el.addEventListener('scroll', () => {
+        const idx = Math.round(el.scrollTop / 36);
+        el.querySelectorAll('.wheel-item').forEach((item, i) => {
+          item.classList.toggle('selected', i === idx);
+        });
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          onChange(idx);
+        }, 60);
+      });
+    }
+
+    // ==========================================
+    // 2. カレンダータブ
+    // ==========================================
+    function renderCalendarTab(container, theme) {
+      const y = state.calYear;
+      const m = state.calMonth;
+      const firstDay = new Date(y, m - 1, 1);
+      const startOffset = firstDay.getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) cells.push(null);
+      for (let d = 1; d <= daysInMonth; d++) {
+        cells.push(`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+      }
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      const gridHtml = cells.map(iso => {
+        if (!iso) return '<div class="cal-cell empty"></div>';
+        const isSel = iso === state.calSelectedDate;
+        const dayRecs = state.records.filter(r => r.date === iso);
+        const uniqueColors = [];
+        dayRecs.forEach(r => {
+          if (!uniqueColors.includes(r.subjectColor) && uniqueColors.length < 3) {
+            uniqueColors.push(r.subjectColor);
+          }
+        });
+        const dotsHtml = uniqueColors.map(c => `<span class="cal-dot" style="background:${c};"></span>`).join('');
+        return `
+          <div class="cal-cell ${isSel ? 'selected' : ''}" data-date="${iso}">
+            <span class="cal-day-num">${Number(iso.split('-')[2])}</span>
+            <div class="cal-dots">${dotsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      const todoChipsHtml = state.todoSubjects.map(t => `
+        <button class="todo-chip ${t.id === state.selectedTodoId ? 'active' : ''}" data-todo-id="${t.id}">
+          <span style="width:8px;height:8px;border-radius:50%;background:${t.color};display:inline-block;"></span>
+          <span>${t.name}</span>
+        </button>
+      `).join('');
+
+      container.innerHTML = `
+        ${renderHeaderHtml('カレンダー', theme, '<button id="btnToday" style="background:none;border:none;font-size:18px;cursor:pointer;">📅</button>')}
+        <div class="cal-nav">
+          <button class="cal-arrow-btn" id="btnPrevMonth">‹</button>
+          <span class="cal-month-label">${y}年${m}月</span>
+          <button class="cal-arrow-btn" id="btnNextMonth">›</button>
+        </div>
+        <div class="cal-weekdays">
+          <span style="color:#E53E3E;">日</span>
+          <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span>
+          <span style="color:#3182CE;">土</span>
+        </div>
+        <div class="cal-grid" id="calSwipeArea">${gridHtml}</div>
+
+        <div class="todo-card">
+          <div class="todo-top">
+            <div>
+              <span class="todo-title">ToDo記録</span>
+              <span style="font-size:11px;font-weight:700;color:var(--primary);margin-left:8px;">${state.toast}</span>
+            </div>
+            <span class="todo-date">${formatSlashDate(state.calSelectedDate)}</span>
+          </div>
+          <div class="todo-bottom">
+            <div class="todo-chips">${todoChipsHtml}</div>
+            <button class="todo-record-btn" id="btnRecordTodo">● 点を記録</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnToday').onclick = () => {
+        const now = new Date();
+        state.calYear = now.getFullYear();
+        state.calMonth = now.getMonth() + 1;
+        state.calSelectedDate = todayStr();
+        state.toast = '';
+        render();
+      };
+      document.getElementById('btnPrevMonth').onclick = () => moveCalMonth(-1);
+      document.getElementById('btnNextMonth').onclick = () => moveCalMonth(1);
+
+      // スワイプ検知
+      attachHorizontalSwipe(document.getElementById('calSwipeArea'), () => moveCalMonth(1), () => moveCalMonth(-1));
+
+      container.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
+        cell.onclick = () => {
+          state.calSelectedDate = cell.dataset.date;
+          state.toast = '';
+          render();
+          openDayDetailModal(cell.dataset.date);
+        };
+      });
+
+      container.querySelectorAll('.todo-chip').forEach(chip => {
+        chip.onclick = () => {
+          state.selectedTodoId = chip.dataset.todoId;
+          state.toast = '';
+          render();
+        };
+      });
+
+      document.getElementById('btnRecordTodo').onclick = () => {
+        const item = state.todoSubjects.find(t => t.id === state.selectedTodoId) || state.todoSubjects[0];
+        if (!item) return;
+        state.records.push({
+          id: crypto.randomUUID(),
+          subjectId: item.id,
+          subjectName: item.name,
+          subjectColor: item.color,
+          date: state.calSelectedDate,
+          durationSeconds: 0,
+          note: 'ToDo記録'
+        });
+        persist();
+        state.toast = `「${item.name}」を記録`;
+        render();
+      };
+    }
+
+    function moveCalMonth(delta) {
+      let m = state.calMonth + delta;
+      let y = state.calYear;
+      if (m < 1) { m = 12; y -= 1; }
+      if (m > 12) { m = 1; y += 1; }
+      state.calYear = y;
+      state.calMonth = m;
+      state.toast = '';
+      render();
+    }
+
+    // ==========================================
+    // 3. 統計タブ
+    // ==========================================
+    function renderStatsTab(container, theme) {
+      let periodLabel = '';
+      let totalSec = 0;
+      let datesList = [];
+
+      if (state.statsMode === 0) {
+        const ws = parseIsoDate(state.statsWeekStart);
+        const we = parseIsoDate(addDaysIso(state.statsWeekStart, 6));
+        periodLabel = `${ws.getMonth()+1}月${ws.getDate()}日 〜 ${we.getMonth()+1}月${we.getDate()}日`;
+        datesList = Array.from({length: 7}, (_, i) => addDaysIso(state.statsWeekStart, i));
+      } else {
+        periodLabel = `${state.statsYear}年${state.statsMonth}月`;
+        const days = new Date(state.statsYear, state.statsMonth, 0).getDate();
+        datesList = Array.from({length: days}, (_, i) =>
+          `${state.statsYear}-${String(state.statsMonth).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`
+        );
+      }
+
+      totalSec = state.records
+        .filter(r => datesList.includes(r.date))
+        .reduce((sum, r) => sum + r.durationSeconds, 0);
+
+      container.innerHTML = `
+        ${renderHeaderHtml('統計', theme)}
+        <div class="segment-wrap">
+          <div class="segment-row">
+            <button class="segment-btn ${state.statsMode === 0 ? 'active' : ''}" data-smode="0">週</button>
+            <button class="segment-btn ${state.statsMode === 1 ? 'active' : ''}" data-smode="1">月</button>
+          </div>
+        </div>
+        <div class="cal-nav">
+          <button class="cal-arrow-btn" id="btnPrevPeriod">‹</button>
+          <span class="cal-month-label" style="font-size:16px;">${periodLabel}</span>
+          <button class="cal-arrow-btn" id="btnNextPeriod">›</button>
+        </div>
+        <div id="statsSwipeArea">
+          <div class="stats-card">
+            <div style="font-size:11px;color:#6B7280;margin-bottom:4px;">時間</div>
+            <canvas id="statsCanvas" class="chart-canvas"></canvas>
+          </div>
+          <div class="stats-card">
+            <div style="font-size:15px;font-weight:700;">勉強時間</div>
+            <div class="total-label">合計時間</div>
+            <div class="total-value">${formatDurationJa(totalSec)}</div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('.segment-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.statsMode = Number(btn.dataset.smode);
+          render();
+        };
+      });
+
+      const movePeriod = delta => {
+        if (state.statsMode === 0) {
+          state.statsWeekStart = addDaysIso(state.statsWeekStart, delta * 7);
+        } else {
+          let m = state.statsMonth + delta;
+          let y = state.statsYear;
+          if (m < 1) { m = 12; y -= 1; }
+          if (m > 12) { m = 1; y += 1; }
+          state.statsYear = y;
+          state.statsMonth = m;
+        }
+        render();
+      };
+
+      document.getElementById('btnPrevPeriod').onclick = () => movePeriod(-1);
+      document.getElementById('btnNextPeriod').onclick = () => movePeriod(1);
+      attachHorizontalSwipe(document.getElementById('statsSwipeArea'), () => movePeriod(1), () => movePeriod(-1));
+
+      drawStatsChart(datesList);
+    }
+
+    function drawStatsChart(datesList) {
+      const canvas = document.getElementById('statsCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const leftPad = 30;
+      const rightPad = 8;
+      const topPad = 8;
+      const bottomPad = state.statsMode === 0 ? 34 : 22;
+      const chartW = w - leftPad - rightPad;
+      const chartH = h - topPad - bottomPad;
+
+      // 日ごとの科目別セグメント集計
+      const dailySegs = datesList.map(iso => {
+        const recs = state.records.filter(r => r.date === iso && r.durationSeconds > 0);
+        const map = new Map();
+        recs.forEach(r => {
+          const prev = map.get(r.subjectId) || { color: r.subjectColor, hours: 0 };
+          prev.hours += r.durationSeconds / 3600;
+          map.set(r.subjectId, prev);
+        });
+        return Array.from(map.values());
+      });
+
+      const maxDayH = Math.max(0, ...dailySegs.map(segs => segs.reduce((s, x) => s + x.hours, 0)));
+      const yMax = maxDayH >= 2.0 ? Math.ceil(maxDayH) + 1 : 2;
+
+      ctx.font = '11px -apple-system, sans-serif';
+      ctx.fillStyle = '#4B5563';
+      ctx.textAlign = 'right';
+
+      for (let i = 0; i <= yMax; i++) {
+        const y = topPad + chartH * (1 - i / yMax);
+        ctx.strokeStyle = '#D1D5DB';
+        ctx.lineWidth = 1;
+        ctx.setLineDash(i === 0 ? [] : [4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(leftPad, y);
+        ctx.lineTo(leftPad + chartW, y);
+        ctx.stroke();
+        ctx.fillText(`${i}h`, leftPad - 6, y + 4);
+      }
+      ctx.setLineDash([]);
+
+      const count = datesList.length;
+      const slotW = chartW / count;
+      const barW = state.statsMode === 0 ? slotW * 0.46 : Math.max(slotW * 0.65, 3);
+      const weekLabels = ['日', '月', '火', '水', '木', '金', '土'];
+
+      ctx.textAlign = 'center';
+      datesList.forEach((iso, idx) => {
+        const cx = leftPad + slotW * (idx + 0.5);
+        let curBottom = topPad + chartH;
+        let accHours = 0;
+
+        dailySegs[idx].forEach(seg => {
+          const rem = Math.max(0, yMax - accHours);
+          const drawH = Math.min(seg.hours, rem);
+          const segPx = (drawH / yMax) * chartH;
+          if (segPx > 0) {
+            ctx.fillStyle = seg.color;
+            ctx.fillRect(cx - barW / 2, curBottom - segPx, barW, segPx);
+            curBottom -= segPx;
+            accHours += drawH;
+          }
+        });
+
+        ctx.fillStyle = '#4B5563';
+        const dayNum = Number(iso.split('-')[2]);
+        if (state.statsMode === 0) {
+          ctx.fillText(weekLabels[idx], cx, topPad + chartH + 14);
+          ctx.fillText(String(dayNum), cx, topPad + chartH + 28);
+        } else if (dayNum === 1 || dayNum % 5 === 0) {
+          ctx.fillText(String(dayNum), cx, topPad + chartH + 15);
+        }
+      });
+    }
+
+    // ==========================================
+    // 4. 設定タブ
+    // ==========================================
+    function renderSettingsTab(container, theme) {
+      const bandColorsHtml = BAND_COLORS.map(b => `
+        <div class="band-color-circle ${b.hex === state.topBandColor ? 'selected' : ''}"
+             style="background:${b.hex};" data-bcolor="${b.hex}">
+          ${b.hex === state.topBandColor ? '✓' : ''}
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        ${renderHeaderHtml('設定', theme)}
+
+        <div class="settings-section-title">教科・項目</div>
+        <div class="settings-row" id="rowManageSubjects">
+          <div>
+            <div class="settings-row-title">🏷 教科管理</div>
+            <div class="settings-row-sub">記録タブで時間を計る教科の登録</div>
+          </div>
+          <span style="color:#9CA3AF;font-size:18px;">›</span>
+        </div>
+
+        <div class="settings-row" id="rowManageTodo">
+          <div>
+            <div class="settings-row-title">● ToDo記録</div>
+            <div class="settings-row-sub">カレンダーに点だけ残す専用項目の登録</div>
+          </div>
+          <span style="color:#9CA3AF;font-size:18px;">›</span>
+        </div>
+
+        <div class="settings-section-title">外観</div>
+        <div class="settings-row" id="rowManageTheme">
+          <div>
+            <div class="settings-row-title">🎨 テーマカラー</div>
+            <div class="settings-row-sub">${theme.label}</div>
+          </div>
+          <span style="color:#9CA3AF;font-size:18px;">›</span>
+        </div>
+
+        <div class="band-settings-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div class="settings-row-title">上部ステータスバー帯</div>
+              <div class="settings-row-sub">時計・Wi-Fiの白文字を見やすくする帯</div>
+            </div>
+            <input type="checkbox" id="chkTopBand" ${state.topBandEnabled ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary);" />
+          </div>
+          ${state.topBandEnabled ? `
+            <hr style="border:none;border-top:1px solid #E5E7EB;margin:12px 0;" />
+            <div style="font-size:13px;font-weight:600;color:#4A5568;">帯の色</div>
+            <div class="band-colors-row">${bandColorsHtml}</div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+              <span style="font-weight:600;color:#4A5568;">帯の縦幅</span>
+              <span style="font-weight:700;color:var(--primary);" id="lblBandHeight">
+                ${state.topBandHeight <= 0 ? '自動（標準高さ）' : state.topBandHeight + ' px'}
+              </span>
+            </div>
+            <input type="range" id="rngBandHeight" min="0" max="80" step="4" value="${state.topBandHeight}" style="width:100%;accent-color:var(--primary);" />
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('rowManageSubjects').onclick = () => openListManagerModal('教科管理（記録タブ用）', '新しい教科名', state.subjects, updated => {
+        state.subjects = updated;
+        if (!state.subjects.find(s => s.id === state.selectedSubjectId)) state.selectedSubjectId = state.subjects[0]?.id;
+        persist();
+        render();
+      });
+
+      document.getElementById('rowManageTodo').onclick = () => openListManagerModal('ToDo記録（点のみ記録用）', '新しいToDo項目名（例：単語、筋トレ）', state.todoSubjects, updated => {
+        state.todoSubjects = updated;
+        if (!state.todoSubjects.find(t => t.id === state.selectedTodoId)) state.selectedTodoId = state.todoSubjects[0]?.id;
+        persist();
+        render();
+      });
+
+      document.getElementById('rowManageTheme').onclick = () => openThemeModal();
+
+      document.getElementById('chkTopBand').onchange = e => {
+        state.topBandEnabled = e.target.checked;
+        persist();
+        render();
+      };
+
+      container.querySelectorAll('.band-color-circle').forEach(el => {
+        el.onclick = () => {
+          state.topBandColor = el.dataset.bcolor;
+          persist();
+          render();
+        };
+      });
+
+      const rng = document.getElementById('rngBandHeight');
+      if (rng) {
+        rng.oninput = e => {
+          state.topBandHeight = Number(e.target.value);
+          document.getElementById('lblBandHeight').textContent = state.topBandHeight <= 0 ? '自動（標準高さ）' : state.topBandHeight + ' px';
+          applyThemeVariables();
+        };
+        rng.onchange = () => persist();
+      }
+    }
+
+    // ==========================================
+    // モーダルダイアログ群
+    // ==========================================
+    function showModal(html, setupFn) {
+      const root = document.getElementById('modalRoot');
+      root.innerHTML = `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-box">${html}</div></div>`;
+      document.getElementById('modalBackdrop').onclick = e => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      };
+      if (setupFn) setupFn();
+    }
+    function closeModal() {
+      document.getElementById('modalRoot').innerHTML = '';
+    }
+
+    function openSubjectPickerModal() {
+      const itemsHtml = state.subjects.map(s => `
+        <div class="list-item-row" data-sid="${s.id}">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="color-dot" style="background:${s.color};"></span>
+            <span style="font-size:15px;font-weight:600;">${s.name}</span>
+          </div>
+          ${s.id === state.selectedSubjectId ? '<span style="color:var(--primary);font-weight:700;">✓</span>' : ''}
+        </div>
+      `).join('');
+
+      showModal(`
+        <h3 class="modal-title">教科を選択</h3>
+        <div>${itemsHtml}</div>
+        <div class="modal-actions"><button class="text-btn" id="mClose">閉じる</button></div>
+      `, () => {
+        document.getElementById('mClose').onclick = closeModal;
+        document.querySelectorAll('[data-sid]').forEach(row => {
+          row.onclick = () => {
+            state.selectedSubjectId = row.dataset.sid;
+            closeModal();
+            render();
+          };
+        });
+      });
+    }
+
+    function openDatePickerModal() {
+      showModal(`
+        <h3 class="modal-title">学習日を選択</h3>
+        <input type="date" id="mDateInput" class="text-input" value="${state.manualDate}" />
+        <div class="modal-actions">
+          <button class="text-btn" id="mCancel">キャンセル</button>
+          <button class="text-btn" id="mOk">決定</button>
+        </div>
+      `, () => {
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('mOk').onclick = () => {
+          const v = document.getElementById('mDateInput').value;
+          if (v) state.manualDate = v;
+          closeModal();
+          render();
+        };
+      });
+    }
+
+    function openConfirmModal(title, message, okLabel, onConfirm) {
+      showModal(`
+        <h3 class="modal-title">${title}</h3>
+        <div style="font-size:14px;line-height:1.6;white-space:pre-line;">${message}</div>
+        <div class="modal-actions">
+          <button class="text-btn" id="mCancel">キャンセル</button>
+          <button class="text-btn" id="mConfirm">${okLabel}</button>
+        </div>
+      `, () => {
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('mConfirm').onclick = () => {
+          closeModal();
+          onConfirm();
+        };
+      });
+    }
+
+    function openTemplateActionModal(idx) {
+      const tpl = state.templates[idx];
+      if (!tpl) return;
+      const label = formatMinutesLabel(tpl.minutes);
+      const subj = state.subjects.find(s => s.id === state.selectedSubjectId) || state.subjects[0];
+
+      showModal(`
+        <h3 class="modal-title">テンプレート「${label}」</h3>
+        <div style="font-size:14px;margin-bottom:14px;">
+          ${formatSlashDate(state.manualDate)} の「${subj.name}」に ${label} を記録しますか？
+        </div>
+        <button class="primary-record-btn" style="width:100%;margin-bottom:10px;" id="mTplRecord">記録する</button>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <button class="outline-action-btn" style="height:40px;font-size:13px;" id="mTplLeft" ${idx === 0 ? 'disabled' : ''}>← 左へ移動</button>
+          <button class="outline-action-btn" style="height:40px;font-size:13px;" id="mTplRight" ${idx === state.templates.length - 1 ? 'disabled' : ''}>右へ移動 →</button>
+        </div>
+        <button class="stop-action-btn" style="height:42px;font-size:13px;" id="mTplDelete">🗑 このテンプレートを削除する</button>
+        <div class="modal-actions"><button class="text-btn" id="mClose">閉じる</button></div>
+      `, () => {
+        document.getElementById('mClose').onclick = closeModal;
+        document.getElementById('mTplRecord').onclick = () => {
+          state.records.push({
+            id: crypto.randomUUID(),
+            subjectId: subj.id,
+            subjectName: subj.name,
+            subjectColor: subj.color,
+            date: state.manualDate,
+            durationSeconds: tpl.minutes * 60,
+            note: `テンプレート(${label})`
+          });
+          persist();
+          state.toast = `${formatSlashDate(state.manualDate)} に ${subj.name} (${label}) を記録しました！`;
+          closeModal();
+          render();
+        };
+        document.getElementById('mTplLeft').onclick = () => {
+          if (idx > 0) {
+            const arr = [...state.templates];
+            [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+            state.templates = arr;
+            persist();
+            closeModal();
+            render();
+          }
+        };
+        document.getElementById('mTplRight').onclick = () => {
+          if (idx < state.templates.length - 1) {
+            const arr = [...state.templates];
+            [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+            state.templates = arr;
+            persist();
+            closeModal();
+            render();
+          }
+        };
+        document.getElementById('mTplDelete').onclick = () => {
+          state.templates.splice(idx, 1);
+          persist();
+          state.toast = `テンプレート「${label}」を削除しました`;
+          closeModal();
+          render();
+        };
+      });
+    }
+
+    function openAddTemplateModal() {
+      let addH = 0, addM = 45;
+      const hOpts = Array.from({length: 24}, (_, i) => `<option value="${i}" ${i===0?'selected':''}>${i}時間</option>`).join('');
+      const mOpts = Array.from({length: 60}, (_, i) => `<option value="${i}" ${i===45?'selected':''}>${i}分</option>`).join('');
+
+      showModal(`
+        <h3 class="modal-title">テンプレート時間を追加</h3>
+        <div style="display:flex;gap:10px;">
+          <select id="mTplH" class="text-input">${hOpts}</select>
+          <select id="mTplM" class="text-input">${mOpts}</select>
+        </div>
+        <div class="modal-actions">
+          <button class="text-btn" id="mCancel">キャンセル</button>
+          <button class="text-btn" id="mSave">登録</button>
+        </div>
+      `, () => {
+        document.getElementById('mCancel').onclick = closeModal;
+        document.getElementById('mSave').onclick = () => {
+          const totalMin = Number(document.getElementById('mTplH').value) * 60 + Number(document.getElementById('mTplM').value);
+          if (totalMin > 0) {
+            state.templates.push({ id: crypto.randomUUID(), minutes: totalMin });
+            persist();
+          }
+          closeModal();
+          render();
+        };
+      });
+    }
+
+    function openDayDetailModal(isoDate) {
+      const dayList = state.records.filter(r => r.date === isoDate);
+      const totalSec = dayList.reduce((s, r) => s + r.durationSeconds, 0);
+
+      const listHtml = dayList.length === 0
+        ? '<div style="color:#6B7280;font-size:14px;">この日の勉強記録はまだありません。</div>'
+        : `
+          <div style="font-weight:700;color:var(--primary);margin-bottom:8px;">合計: ${formatDurationJa(totalSec)}</div>
+          ${dayList.map(r => `
+            <div class="list-item-row">
+              <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                <span style="width:10px;height:10px;border-radius:50%;background:${r.subjectColor};display:inline-block;"></span>
+                <span>${r.subjectName}: ${r.durationSeconds === 0 ? 'ToDo記録' : formatDurationJa(r.durationSeconds)}</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="text-btn" style="padding:2px 6px;" data-edit-rec="${r.id}">✎</button>
+                <button class="text-btn" style="padding:2px 6px;color:#6B7280;" data-del-rec="${r.id}">🗑</button>
+              </div>
+            </div>
+          `).join('')}
+        `;
+
+      showModal(`
+        <h3 class="modal-title">${formatSlashDate(isoDate)} (${getWeekdayJa(isoDate)}) の記録</h3>
+        <div style="margin-bottom:12px;">${listHtml}</div>
+        <button class="outline-action-btn" style="height:40px;font-size:13px;" id="mAddForDay">＋ この日に勉強時間を追加する</button>
+        <div class="modal-actions"><button class="text-btn" id="mClose">閉じる</button></div>
+      `, () => {
+        document.getElementById('mClose').onclick = closeModal;
+        document.getElementById('mAddForDay').onclick = () => openAddRecordForDateModal(isoDate);
+        document.querySelectorAll('[data-del-rec]').forEach(btn => {
+          btn.onclick = () => {
+            state.records = state.records.filter(r => r.id !== btn.dataset.delRec);
+            persist();
+            render();
+            openDayDetailModal(isoDate);
+          };
+        });
+        document.querySelectorAll('[data-edit-rec]').forEach(btn => {
+          btn.onclick = () => {
+            const target = state.records.find(r => r.id === btn.dataset.editRec);
+            if (target) openEditRecordModal(target);
+          };
+        });
+      });
+    }
+
+    function openEditRecordModal(rec) {
+      const choices = [...state.subjects, ...state.todoSubjects];
+      const curH = Math.floor(rec.durationSeconds / 3600);
+      const curM = Math.floor((rec.durationSeconds % 3600) / 60);
+      const sOpts = choices.map(s => `<option value="${s.id}" ${s.id === rec.subjectId ? 'selected' : ''}>${s.name}</option>`).join('');
+      const hOpts = Array.from({length: 24}, (_, i) => `<option value="${i}" ${i === curH ? 'selected' : ''}>${i}時間</option>`).join('');
+      const mOpts = Array.from({length: 60}, (_, i) => `<option value="${i}" ${i === curM ? 'selected' : ''}>${i}分</option>`).join('');
+
+      showModal(`
+        <h3 class="modal-title">記録を編集（0時間0分でToDo記録）</h3>
+        <select id="mEditSubj" class="text-input">${sOpts}</select>
+        <div style="display:flex;gap:10px;">
+          <select id="mEditH" class="text-input">${hOpts}</select>
+          <select id="mEditM" class="text-input">${mOpts}</select>
+        </div>
+        <div class="modal-actions">
+          <button class="text-btn" id="mCancel">キャンセル</button>
+          <button class="text-btn" id="mSave">保存</button>
+        </div>
+      `, () => {
+        document.getElementById('mCancel').onclick = () => openDayDetailModal(rec.date);
+        document.getElementById('mSave').onclick = () => {
+          const picked = choices.find(s => s.id === document.getElementById('mEditSubj').value) || choices[0];
+          const newSec = Number(document.getElementById('mEditH').value) * 3600 + Number(document.getElementById('mEditM').value) * 60;
+          rec.subjectId = picked.id;
+          rec.subjectName = picked.name;
+          rec.subjectColor = picked.color;
+          rec.durationSeconds = newSec;
+          persist();
+          render();
+          openDayDetailModal(rec.date);
+        };
+      });
+    }
+
+    function openAddRecordForDateModal(isoDate) {
+      const sOpts = state.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      const hOpts = Array.from({length: 24}, (_, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${i}時間</option>`).join('');
+      const mOpts = Array.from({length: 60}, (_, i) => `<option value="${i}">${i}分</option>`).join('');
+
+      showModal(`
+        <h3 class="modal-title">${formatSlashDate(isoDate)} に追加</h3>
+        <select id="mAddSubj" class="text-input">${sOpts}</select>
+        <div style="display:flex;gap:10px;">
+          <select id="mAddH" class="text-input">${hOpts}</select>
+          <select id="mAddM" class="text-input">${mOpts}</select>
+        </div>
+        <div class="modal-actions">
+          <button class="text-btn" id="mCancel">キャンセル</button>
+          <button class="text-btn" id="mAdd">追加</button>
+        </div>
+      `, () => {
+        document.getElementById('mCancel').onclick = () => openDayDetailModal(isoDate);
+        document.getElementById('mAdd').onclick = () => {
+          const picked = state.subjects.find(s => s.id === document.getElementById('mAddSubj').value) || state.subjects[0];
+          const sec = Number(document.getElementById('mAddH').value) * 3600 + Number(document.getElementById('mAddM').value) * 60;
+          if (sec > 0 && picked) {
+            state.records.push({
+              id: crypto.randomUUID(),
+              subjectId: picked.id,
+              subjectName: picked.name,
+              subjectColor: picked.color,
+              date: isoDate,
+              durationSeconds: sec,
+              note: 'カレンダー追加'
+            });
+            persist();
+            render();
+          }
+          openDayDetailModal(isoDate);
+        };
+      });
+    }
+
+    function openListManagerModal(title, placeholder, items, onUpdate) {
+      let pickedColor = PALETTE[0];
+      const renderInner = () => {
+        const palHtml = PALETTE.map(c =>
+          `<div class="palette-dot ${c === pickedColor ? 'selected' : ''}" style="background:${c};" data-pcol="${c}"></div>`
+        ).join('');
+        const listHtml = items.map(it => `
+          <div class="list-item-row">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="color-dot" style="background:${it.color};"></span>
+              <span>${it.name}</span>
+            </div>
+            ${items.length > 1 ? `<button class="text-btn" style="color:#6B7280;" data-del-item="${it.id}">🗑</button>` : ''}
+          </div>
+        `).join('');
+
+        showModal(`
+          <h3 class="modal-title">${title}</h3>
+          <input type="text" id="mNewItemName" class="text-input" placeholder="${placeholder}" />
+          <div class="palette-row">${palHtml}</div>
+          <button class="primary-record-btn" style="width:100%;height:40px;font-size:14px;margin-bottom:10px;" id="mAddItemBtn">追加する</button>
+          <div>${listHtml}</div>
+          <div class="modal-actions"><button class="text-btn" id="mDone">完了</button></div>
+        `, () => {
+          document.getElementById('mDone').onclick = closeModal;
+          document.querySelectorAll('[data-pcol]').forEach(dot => {
+            dot.onclick = () => { pickedColor = dot.dataset.pcol; renderInner(); };
+          });
+          document.getElementById('mAddItemBtn').onclick = () => {
+            const name = document.getElementById('mNewItemName').value.trim();
+            if (name) {
+              items = [...items, { id: crypto.randomUUID(), name, color: pickedColor }];
+              onUpdate(items);
+              renderInner();
+            }
+          };
+          document.querySelectorAll('[data-del-item]').forEach(btn => {
+            btn.onclick = () => {
+              items = items.filter(x => x.id !== btn.dataset.delItem);
+              onUpdate(items);
+              renderInner();
+            };
+          });
+        });
+      };
+      renderInner();
+    }
+
+    function openThemeModal() {
+      const listHtml = THEMES.map(t => `
+        <div class="list-item-row" data-tid="${t.id}">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="color-dot" style="width:20px;height:20px;background:${t.isKrool ? 'linear-gradient(135deg,#1B5E20,#FFD54F,#B71C1C)' : t.primary};"></span>
+            <div>
+              <div style="font-size:14px;font-weight:${t.isKrool ? '700' : '500'};">${t.label}</div>
+              ${t.isKrool ? '<div style="font-size:11px;color:#1B5E20;">深緑・黄金・マントの真紅の特別UI</div>' : ''}
+            </div>
+          </div>
+          ${t.id === state.themeId ? '<span style="color:var(--primary);font-weight:700;">✓</span>' : ''}
+        </div>
+      `).join('');
+
+      showModal(`
+        <h3 class="modal-title">テーマカラーを選択</h3>
+        <div>${listHtml}</div>
+        <div class="modal-actions"><button class="text-btn" id="mClose">閉じる</button></div>
+      `, () => {
+        document.getElementById('mClose').onclick = closeModal;
+        document.querySelectorAll('[data-tid]').forEach(row => {
+          row.onclick = () => {
+            state.themeId = row.dataset.tid;
+            persist();
+            closeModal();
+            render();
+          };
+        });
+      });
+    }
+
+    // ==========================================
+    // スワイプ・下部タブ切替初期化
+    // ==========================================
+    function attachHorizontalSwipe(el, onSwipeLeft, onSwipeRight) {
+      if (!el) return;
+      let startX = 0;
+      el.addEventListener('touchstart', e => {
+        startX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      el.addEventListener('touchend', e => {
+        const diff = e.changedTouches[0].clientX - startX;
+        if (diff < -45) onSwipeLeft();
+        else if (diff > 45) onSwipeRight();
+      }, { passive: true });
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.onclick = () => {
+        state.tab = Number(btn.dataset.tab);
+        state.toast = '';
+        render();
+      };
+    });
+
+    render();
+  </script>
+</body>
+</html>
